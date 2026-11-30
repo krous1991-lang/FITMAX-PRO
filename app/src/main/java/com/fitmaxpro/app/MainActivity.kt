@@ -22,7 +22,7 @@ val data=listOf(Workout("Full Body Burn","No equipment â€¢ Total body",18,160,"ð
 @Composable fun App(){
  var tab by remember{mutableIntStateOf(0)}; var chosen by remember{mutableStateOf<Workout?>(null)}
  MaterialTheme(colorScheme=darkColorScheme(background=bg,surface=panel,primary=lime,onPrimary=bg)){
- Surface(Modifier.fillMaxSize(),color=bg){
+ Surface(Modifier.fillMaxSize().statusBarsPadding(),color=bg){
   if(chosen!=null) Detail(chosen!!){chosen=null}
   else Column {
    Box(Modifier.weight(1f)){ when(tab){0->Home{chosen=it};1->Explore{chosen=it};2->Challenge();else->Profile()} }
