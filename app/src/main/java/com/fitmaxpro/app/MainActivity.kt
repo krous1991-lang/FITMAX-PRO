@@ -17,8 +17,19 @@ import kotlinx.coroutines.delay
 
 val bg=Color(0xFF0B1118); val panel=Color(0xFF17232D); val lime=Color(0xFFC7F36B); val muted=Color(0xFF9BAAB6)
 class MainActivity:ComponentActivity(){ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{ App() }}}
-data class Workout(val name:String,val desc:String,val time:Int,val kcal:Int,val emoji:String)
-val data=listOf(Workout("Full Body Burn","No equipment • Total body",18,160,"🔥"),Workout("Six Pack Core","Core strength • Abs",12,95,"⚡"),Workout("Upper Body Power","Chest • Arms • Back",20,180,"💪"),Workout("Leg Day Crusher","Glutes • Quads • Calves",16,145,"🏃"))
+data class Workout(val name:String,val desc:String,val time:Int,val kcal:Int,val emoji:String,val group:String="Full body")
+val data=listOf(
+ Workout("Full Body Burn","No equipment • Total body",18,160,"🔥","Full body"),
+ Workout("Six Pack Core","Core strength • Abs",12,95,"⚡","Abs"),
+ Workout("Upper Body Power","Chest • Arms • Back",20,180,"💪","Arms"),
+ Workout("Leg Day Crusher","Glutes • Quads • Calves",16,145,"🏃","Legs"),
+ Workout("Chest Builder","Push strength • Chest",15,120,"🏋️","Chest"),
+ Workout("Back & Posture","Back strength • Posture",16,125,"🧍","Back"),
+ Workout("Strong Arms","Biceps • Triceps • Shoulders",14,105,"💪","Arms"),
+ Workout("Booty & Legs","Glutes • Thighs",17,135,"🦵","Legs"),
+ Workout("Quick Fat Burn","Low-impact cardio",12,100,"⚡","Cardio"),
+ Workout("Core Stability","Balance • Deep core",10,80,"🎯","Abs")
+)
 @Composable fun App(){
  var tab by remember{mutableIntStateOf(0)}; var chosen by remember{mutableStateOf<Workout?>(null)}
  MaterialTheme(colorScheme=darkColorScheme(background=bg,surface=panel,primary=lime,onPrimary=bg)){
@@ -51,13 +62,14 @@ Spacer(Modifier.height(12.dp))
 @Composable fun Explore(open:(Workout)->Unit){
  var query by remember{mutableStateOf("")}
  var focus by remember{mutableStateOf("All")}
- val categories=listOf("All","Strength","Core","Cardio")
- val filtered=data.filter{w->(query.isBlank()||w.name.contains(query,true)||w.desc.contains(query,true))&&(focus=="All"||(focus=="Core"&&w.name.contains("Core"))||(focus=="Strength"&&w.name.contains("Upper")||focus=="Strength"&&w.name.contains("Leg"))||(focus=="Cardio"&&w.name.contains("Full Body")))}
+ val categories=listOf("All","Full body","Abs","Chest","Arms","Back","Legs","Cardio")
+ val filtered=data.filter{w->(query.isBlank()||w.name.contains(query,true)||w.desc.contains(query,true)||w.group.contains(query,true))&&(focus=="All"||w.group==focus)}
  Column(Modifier.fillMaxSize()){
-  Top("Find your next move","WORKOUT LIBRARY")
-  OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth().padding(horizontal=18.dp),placeholder={Text("Search workouts",color=muted)},leadingIcon={Icon(Icons.Default.Search,null,tint=lime)},singleLine=true,shape=RoundedCornerShape(15.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedBorderColor=lime,unfocusedBorderColor=Color(0xFF34434E),cursorColor=lime))
-  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=14.dp, vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){categories.forEach{cat->FilterChip(selected=focus==cat,onClick={focus=cat},label={Text(cat)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=lime,selectedLabelColor=bg,labelColor=muted),border=FilterChipDefaults.filterChipBorder(enabled=true,selected=focus==cat,borderColor=Color(0xFF34434E),selectedBorderColor=lime))}}
-  SectionTitle("Workouts"," ${filtered.size} SESSIONS")
+  Top("Train every muscle","WORKOUT LIBRARY")
+  OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth().padding(horizontal=18.dp),placeholder={Text("Search exercises or muscle groups",color=muted)},leadingIcon={Icon(Icons.Default.Search,null,tint=lime)},singleLine=true,shape=RoundedCornerShape(15.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedBorderColor=lime,unfocusedBorderColor=Color(0xFF34434E),cursorColor=lime))
+  SectionTitle("Choose your focus","${categories.size-1} AREAS")
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=14.dp, vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){categories.forEach{cat->FilterChip(selected=focus==cat,onClick={focus=cat},label={Text(cat)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=lime,selectedLabelColor=bg,labelColor=muted),border=FilterChipDefaults.filterChipBorder(enabled=true,selected=focus==cat,borderColor=Color(0xFF34434E),selectedBorderColor=lime))}}
+  SectionTitle(if(focus=="All")"Popular programs" else "$focus workouts","${filtered.size} SESSIONS")
   Column(Modifier.verticalScroll(rememberScrollState())){if(filtered.isEmpty()){Text("No workouts found. Try another search.",color=muted,modifier=Modifier.padding(24.dp))}else filtered.forEach{WorkoutCard(it){open(it)}}}
  }
 }
